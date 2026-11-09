@@ -1,4 +1,8 @@
-# Reference
+---
+name: reference
+description: Explains what a reference is in instructions for an LLM.
+disable-model-invocation: true
+---
 
 A reference names an external concept in place of stating its content.
 It works like a pointer: the text carries only the name, and the model
