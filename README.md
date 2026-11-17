@@ -14,9 +14,6 @@ ai-toolkit/
 │   └── plugin.json        # манифест плагина Codex
 ├── .agents/plugins/
 │   └── marketplace.json   # маркетплейс Codex
-├── hooks/
-│   ├── hooks.json                    # хуки, общие для обоих агентов
-│   └── communication-principles.md   # подгружается в контекст на старте сессии
 └── skills/
     └── <skill-name>/
         └── SKILL.md
@@ -40,7 +37,6 @@ codex plugin marketplace add grind-t/ai-toolkit
 ```
 
 Затем установите `toolkit` из каталога плагинов (`/plugins` в Codex).
-Хук плагина Codex не запускает без доверия: одобрите его через `/hooks`.
 Локально: `codex plugin marketplace add ./ai-toolkit`.
 
 Навыки доступны с префиксом плагина: `/toolkit:<skill-name>`, например `/toolkit:step-by-step`.
@@ -68,12 +64,5 @@ description: Что делает навык и когда его использ�
 | `step-by-step` | Пошаговая работа: один шаг → обсуждение → выполнение после явного «ок» → следующий шаг (вызывается вручную) |
 | `context-principles` | Принципы вместо запретов (pit of success) и минимально достаточные артефакты |
 | `planning-principles` | Принципы планирования: выявить препятствия задачи по Prerequisite Tree Голдратта (вызывается вручную) |
+| `communication-principles` | Принципы общения: конструктивное несогласие, сообщение о сбоях и объяснение от общего к деталям (вызывается вручную) |
 | `reference` | Объясняет, что такое reference в инструкциях для LLM (вызывается вручную) |
-
-## Хуки
-
-`hooks/hooks.json` используется обоими агентами. На `SessionStart` хук выводит в контекст:
-
-| Файл | Описание |
-|---|---|
-| `communication-principles.md` | Принципы общения: без угодничества, не бояться спорить, останавливаться и сообщать о препятствиях |
