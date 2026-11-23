@@ -14,6 +14,9 @@ ai-toolkit/
 │   └── plugin.json        # манифест плагина Codex
 ├── .agents/plugins/
 │   └── marketplace.json   # маркетплейс Codex
+├── hooks/
+│   ├── hooks.json        # Stop-хук формата финального ответа
+│   └── check_final_answer.py
 └── skills/
     └── <skill-name>/
         └── SKILL.md
@@ -39,19 +42,27 @@ codex plugin marketplace add grind-t/ai-toolkit
 Затем установите `toolkit` из каталога плагинов (`/plugins` в Codex).
 Локально: `codex plugin marketplace add ./ai-toolkit`.
 
-Навыки доступны с префиксом плагина: `/toolkit:<skill-name>`, например `/toolkit:step-by-step`.
+Все навыки запускаются вручную. В Claude Code используйте `/toolkit:<skill-name>`, в Codex выберите навык через `$`.
+
+## Формат финального ответа
+
+Stop-хук автоматически проверяет две секции: `## Ответ по существу` и `## Нюансы`.
+Нюансы перечисляются строками `- severity: текст` в порядке `blocker`, `critical`, `major`, `minor`, `trivial`.
+Если нюансов нет, секция содержит `Нет.`. При нарушении формата хук просит переписать ответ.
+Для запуска требуется `python3`. Claude Code подхватывает `hooks/hooks.json` автоматически, в Codex путь указан в манифесте плагина.
 
 ## Добавление навыка
 
 1. Создайте `skills/<skill-name>/SKILL.md`.
 2. Во frontmatter укажите `name` (kebab-case, совпадает с именем папки) и `description` — что делает навык и когда его применять.
-3. Если навык должен вызываться только вручную, добавьте во frontmatter `disable-model-invocation: true` (Claude Code) и создайте `skills/<skill-name>/agents/openai.yaml` с `policy.allow_implicit_invocation: false` (Codex).
+3. Для ручного запуска добавьте во frontmatter `disable-model-invocation: true` (Claude Code) и создайте `skills/<skill-name>/agents/openai.yaml` с `policy.allow_implicit_invocation: false` (Codex).
 4. Поднимите `version` в обоих `plugin.json`.
 
 ```markdown
 ---
 name: my-skill
 description: Что делает навык и когда его использовать.
+disable-model-invocation: true
 ---
 
 ...
@@ -61,8 +72,7 @@ description: Что делает навык и когда его использ�
 
 | Навык | Описание |
 |---|---|
-| `step-by-step` | Пошаговая работа: один шаг → обсуждение → выполнение после явного «ок» → следующий шаг (вызывается вручную) |
+| `step-by-step` | Пошаговая работа: один шаг → обсуждение → выполнение после явного «ок» → следующий шаг |
 | `context-principles` | Принципы вместо запретов (pit of success) и минимально достаточные артефакты |
-| `planning-principles` | Принципы планирования: выявить препятствия задачи по Prerequisite Tree Голдратта (вызывается вручную) |
-| `communication-principles` | Принципы общения: конструктивное несогласие, сообщение о сбоях и объяснение от общего к деталям (вызывается вручную) |
-| `reference` | Объясняет, что такое reference в инструкциях для LLM (вызывается вручную) |
+| `communication-principles` | Принципы общения: конструктивное несогласие, сообщение о сбоях и объяснение от общего к деталям |
+| `reference` | Объясняет, что такое reference в инструкциях для LLM |
